@@ -17,7 +17,7 @@
 	});
 </script>
 
-<main class="mx-auto max-w-[1040px] p-7 max-[760px]:p-[18px]">
+<main class="mx-auto max-w-[1040px] p-5 max-[760px]:p-4">
 	{#if native.error}
 		<section class="mb-[18px] rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3.5 py-3 text-[var(--danger-text)]">
 			{native.error}
@@ -30,14 +30,14 @@
 			aria-live="polite"
 		>
 			<LoaderCircle size={16} strokeWidth={2.2} class="animate-spin" aria-hidden="true" />
-			Loading settings…
+			Loading…
 		</section>
 	{:else}
 		<HeadsetStatus presence={native.presence} />
 
 		<SidetoneControl sidetone={native.config.sidetone} />
 
-		<section class="mb-4 grid grid-cols-2 gap-4 max-[760px]:grid-cols-1">
+		<section class="mb-5 grid grid-cols-2 gap-x-5 gap-y-4 max-[760px]:grid-cols-1">
 			<DevicePriorityList
 				title="Output devices"
 				flow="render"
@@ -60,7 +60,7 @@
 
 		<details class="group">
 			<summary
-				class="mb-2 inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md py-1 pr-2 text-[12px] font-semibold tracking-[0.04em] text-(--text-muted) uppercase transition-colors select-none hover:text-(--text) [&::-webkit-details-marker]:hidden"
+				class="mb-1.5 inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md py-1 pr-2 text-[13px] font-semibold text-(--text-muted) transition-colors select-none hover:text-(--text) [&::-webkit-details-marker]:hidden"
 			>
 				<ChevronRight
 					size={14}
@@ -70,50 +70,50 @@
 				/>
 				Debug
 			</summary>
-			<section class="card mb-3">
-				<header class="card-header border-b border-(--border)">
-					<h2 class="section-title">Debug settings</h2>
-					<span class="chip tabular-nums">v{version}</span>
-				</header>
-				<div class="grid">
-					<label
-						class="switch-control justify-between border-b border-(--border) px-4 py-2.5 text-[13px] font-medium"
-					>
-						<span>ChatMix writes</span>
-						<input
-							type="checkbox"
-							bind:checked={native.config.debug.chatmixEnabled}
-							onchange={native.saveAndSyncChatMix}
-						/>
-						<span class="switch-track" aria-hidden="true">
-							<span class="switch-thumb"></span>
-						</span>
-					</label>
-					<label
-						class="switch-control justify-between border-b border-(--border) px-4 py-2.5 text-[13px] font-medium"
-					>
-						<span>ChatMix dry run</span>
-						<input
-							type="checkbox"
-							bind:checked={native.config.debug.chatmixDryRun}
-							onchange={native.saveAndSyncChatMix}
-						/>
-						<span class="switch-track" aria-hidden="true">
-							<span class="switch-thumb"></span>
-						</span>
-					</label>
-					<label class="switch-control justify-between px-4 py-2.5 text-[13px] font-medium">
-						<span>App session polling while settings is open</span>
-						<input
-							type="checkbox"
-							bind:checked={native.config.debug.audioSessionPollingEnabled}
-							onchange={native.save}
-						/>
-						<span class="switch-track" aria-hidden="true">
-							<span class="switch-thumb"></span>
-						</span>
-					</label>
+			<section class="panel mb-4 grid overflow-hidden">
+				<div
+					class="flex items-center justify-between border-b border-(--border) px-3 py-1.5 text-[13px] font-medium text-(--text-soft)"
+				>
+					<span>Version</span>
+					<span class="text-(--text-muted) tabular-nums">v{version}</span>
 				</div>
+				<label
+					class="switch-control justify-between border-b border-(--border) px-3 py-1.5 text-[13px] font-medium"
+				>
+					<span>ChatMix writes</span>
+					<input
+						type="checkbox"
+						bind:checked={native.config.debug.chatmixEnabled}
+						onchange={native.saveAndSyncChatMix}
+					/>
+					<span class="switch-track" aria-hidden="true">
+						<span class="switch-thumb"></span>
+					</span>
+				</label>
+				<label
+					class="switch-control justify-between border-b border-(--border) px-3 py-1.5 text-[13px] font-medium"
+				>
+					<span>ChatMix dry run</span>
+					<input
+						type="checkbox"
+						bind:checked={native.config.debug.chatmixDryRun}
+						onchange={native.saveAndSyncChatMix}
+					/>
+					<span class="switch-track" aria-hidden="true">
+						<span class="switch-thumb"></span>
+					</span>
+				</label>
+				<label class="switch-control justify-between px-3 py-1.5 text-[13px] font-medium">
+					<span>App session polling while settings is open</span>
+					<input
+						type="checkbox"
+						bind:checked={native.config.debug.audioSessionPollingEnabled}
+						onchange={native.save}
+					/>
+					<span class="switch-track" aria-hidden="true">
+						<span class="switch-thumb"></span>
+					</span>
+				</label>
 			</section>
 			<HidStatus presence={native.presence} />
 			<DiagnosticsLog diagnostics={native.diagnostics} />
