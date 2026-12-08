@@ -43,29 +43,23 @@
 
 {#if update}
 	<section
-		class="mb-[18px] flex items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3"
+		class="mb-4 flex items-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2"
 		aria-live="polite"
 	>
-		<Download size={16} strokeWidth={2.2} class="shrink-0 text-[var(--accent)]" aria-hidden="true" />
-		<div class="min-w-0 flex-1">
-			<div class="text-[13px] font-semibold text-[var(--text)]">
-				HandoffGG {update.version} is available
-			</div>
-			<div class="text-[12px] text-[var(--text-muted)]">
-				{#if error}
-					<span class="text-[var(--danger-text)]">Update failed: {error}</span>
-				{:else}
-					You have {update.currentVersion}. Installing restarts HandoffGG.
-				{/if}
-			</div>
-		</div>
+		<Download size={15} strokeWidth={2.2} class="shrink-0 text-[var(--accent)]" aria-hidden="true" />
+		<span class="min-w-0 flex-1 truncate text-[13px] font-semibold text-[var(--text)]">
+			HandoffGG {update.version}
+			{#if error}
+				<span class="font-normal text-[var(--danger-text)]">· {error}</span>
+			{/if}
+		</span>
 		<button
 			type="button"
-			class="shrink-0 cursor-pointer rounded-md bg-[var(--accent)] px-3 py-1.5 text-[12px] font-semibold text-[var(--accent-contrast)] disabled:cursor-default disabled:opacity-60"
+			class="shrink-0 cursor-pointer rounded-md bg-[var(--accent)] px-2.5 py-1 text-[12px] font-semibold text-[var(--accent-contrast)] disabled:cursor-default disabled:opacity-60"
 			onclick={install}
 			disabled={installing}
 		>
-			{installing ? 'Installing…' : 'Install and restart'}
+			{installing ? 'Updating…' : 'Update'}
 		</button>
 	</section>
 {/if}
