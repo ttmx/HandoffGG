@@ -89,19 +89,29 @@ impl ChatMixVolumeManager {
         changes
     }
 
+    /// Undo ChatMix scaling once the wheel is centered (or ChatMix is off / the headset
+    /// is gone). Only sessions still sitting at the volume we applied are restored: if
+    /// the user changed a session's volume since, their value wins. Baselines are
+    /// dropped afterwards, so a stale baseline can never be re-applied by a later
+    /// centered report and the next off-center reading captures a fresh one.
     fn restore(&mut self, sessions: &[AudioSession]) -> Vec<VolumeChange> {
         let mut changes = Vec::new();
         for session in sessions {
-            let Some(entry) = self.baselines.get_mut(&session.id) else {
+            let Some(entry) = self.baselines.remove(&session.id) else {
                 continue;
             };
+            let Some(last_applied) = entry.last_applied_volume else {
+                continue;
+            };
+            if !nearly_equal_with(session.volume, last_applied, APPLIED_VOLUME_EPSILON) {
+                continue;
+            }
             if !nearly_equal(session.volume, entry.baseline_volume) {
                 changes.push(VolumeChange {
                     session_id: session.id.clone(),
                     volume: entry.baseline_volume,
                 });
             }
-            entry.last_applied_volume = None;
         }
         changes
     }
@@ -365,5 +375,84 @@ mod tests {
             Some(100),
         );
         assert!((restore[0].volume - 0.6).abs() < 0.001);
+    }
+
+    #[test]
+    fn centered_reports_do_not_reapply_stale_baseline() {
+        let mut manager = ChatMixVolumeManager::default();
+        // Signal sits low while the wheel is off-center; that becomes its baseline.
+        let first = manager.sync(
+            &[session("signal", ChatMixRoute::Chat, 0.06)],
+            true,
+            Some(100),
+            Some(50),
+        );
+        assert!((first[0].volume - 0.03).abs() < 0.001);
+
+        // Wheel back to center: the baseline is restored once.
+        let centered = manager.sync(
+            &[session("signal", ChatMixRoute::Chat, 0.03)],
+            true,
+            Some(100),
+            Some(100),
+        );
+        assert!((centered[0].volume - 0.06).abs() < 0.001);
+
+        // The user then turns Signal up to 100%. Later centered reports (battery ticks,
+        // 100 -> 99 jitter) must not drag it back to the old baseline.
+        let jitter = manager.sync(
+            &[session("signal", ChatMixRoute::Chat, 1.0)],
+            true,
+            Some(99),
+            Some(100),
+        );
+        assert!(jitter.is_empty());
+    }
+
+    #[test]
+    fn restore_keeps_manual_change_made_while_scaled() {
+        let mut manager = ChatMixVolumeManager::default();
+        let first = manager.sync(
+            &[session("signal", ChatMixRoute::Chat, 1.0)],
+            true,
+            Some(100),
+            Some(50),
+        );
+        assert!((first[0].volume - 0.5).abs() < 0.001);
+
+        // User adjusts the session while ChatMix is scaling it, then the wheel centers.
+        let restore = manager.sync(
+            &[session("signal", ChatMixRoute::Chat, 0.8)],
+            true,
+            Some(100),
+            Some(100),
+        );
+        assert!(restore.is_empty());
+    }
+
+    #[test]
+    fn off_center_after_restore_captures_fresh_baseline() {
+        let mut manager = ChatMixVolumeManager::default();
+        manager.sync(
+            &[session("signal", ChatMixRoute::Chat, 0.2)],
+            true,
+            Some(100),
+            Some(50),
+        );
+        manager.sync(
+            &[session("signal", ChatMixRoute::Chat, 0.1)],
+            true,
+            Some(100),
+            Some(100),
+        );
+
+        // User raises the volume while centered; the next off-center turn scales that.
+        let next = manager.sync(
+            &[session("signal", ChatMixRoute::Chat, 1.0)],
+            true,
+            Some(100),
+            Some(50),
+        );
+        assert!((next[0].volume - 0.5).abs() < 0.001);
     }
 }
