@@ -103,7 +103,7 @@ pub(crate) async fn check(app: &AppHandle, announce_none: bool) -> Result<Option
             notify(
                 app,
                 "HandoffGG is up to date",
-                &format!("You're running the latest version ({}).", app.package_info().version),
+                &format!("v{}", app.package_info().version),
             );
         }
         return Ok(None);
@@ -122,8 +122,8 @@ pub(crate) async fn check(app: &AppHandle, announce_none: bool) -> Result<Option
         log(app, DiagnosticEvent::info(format!("Update available: v{}", info.version)));
         notify(
             app,
-            &format!("HandoffGG {} is available", info.version),
-            "Install it from the tray menu or the settings window.",
+            &format!("HandoffGG {} available", info.version),
+            &format!("v{} → v{}", info.current_version, info.version),
         );
         crate::window::set_tray_update(app, Some(&info.version));
     }

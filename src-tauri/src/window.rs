@@ -25,7 +25,7 @@ fn tray_menu(app: &AppHandle, update_version: Option<&str>) -> tauri::Result<Men
             let install = MenuItem::with_id(
                 app,
                 "install_update",
-                format!("Install update v{version} and restart"),
+                format!("Update to v{version}"),
                 true,
                 None::<&str>,
             )?;
