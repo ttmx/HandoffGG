@@ -38,6 +38,15 @@ Two options:
 - **AppImage** — download the `.AppImage` from the same Releases page, `chmod +x` it, and run.
 - **Arch (AUR)** — install the `handoffgg` package (PKGBUILD under [`packaging/aur`](packaging/aur)).
 
+### Updates
+
+The Windows MSI and the Linux AppImage update themselves from GitHub Releases. HandoffGG
+checks a minute after it starts and every six hours after that. When a new version is
+out it shows a notification, an **Install update** entry in the tray menu and a notice
+in the settings window. Nothing is installed until you choose to; installing restarts
+the app. Use **Check for updates** in the tray menu to check right away. The AUR package
+is updated by pacman instead, so it never checks.
+
 Linux needs PipeWire (with WirePlumber) running, which is the default on current desktop
 distros. Presence detection reads the headset over `hidraw`, which is root-only by default,
 so install the udev rule that ships in [`packaging/72-steelseries-handoffgg.rules`](packaging/72-steelseries-handoffgg.rules)
@@ -153,6 +162,19 @@ Bundle output (MSI on Windows, AppImage on Linux) is written under:
 ```text
 src-tauri/target/release/bundle/
 ```
+
+### Releases and update signing
+
+Pushing a `v*` tag builds both installers and publishes the GitHub Release. The release
+build also uses [`src-tauri/tauri.release.conf.json`](src-tauri/tauri.release.conf.json)
+to produce signed updater artifacts and the `latest.json` manifest the app checks. They
+are signed with the key stored in the `TAURI_SIGNING_PRIVATE_KEY` and
+`TAURI_SIGNING_PRIVATE_KEY_PASSWORD` repo secrets, and the app verifies them against the
+`pubkey` in `tauri.conf.json`. Local and pull-request builds skip updater artifacts and
+need no key.
+
+If that key is lost, installed copies can no longer update themselves. Shipping a new
+key means changing `pubkey`, and users then have to install that release manually once.
 <p align="center">
   <img src="src-tauri/icons/handoffgg-icon.svg" alt="HandoffGG icon" width="96" height="96">
 </p>
