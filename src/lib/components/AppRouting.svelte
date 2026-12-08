@@ -9,63 +9,54 @@
 		onroute: (appId: string, route: ChatMixRoute, displayName: string) => Promise<void>;
 	} = $props();
 
+	const routes: { value: ChatMixRoute; label: string }[] = [
+		{ value: 'game', label: 'Game' },
+		{ value: 'chat', label: 'Chat' },
+	];
+
 	function appSubtitle(session: AudioSession): string {
 		if (session.executablePath) return session.executablePath;
 		return `Process ${session.processId}`;
 	}
 </script>
 
-<section class="mt-5.5 mb-6">
-	<h2 class="mb-3 text-sm font-semibold">App Routing</h2>
+<section class="card mb-4 overflow-hidden">
+	<header class="card-header border-b border-(--border)">
+		<div class="min-w-0">
+			<h2 class="section-title">App routing</h2>
+			<p class="section-hint">Choose which side of the ChatMix wheel controls each app.</p>
+		</div>
+	</header>
 
 	{#if sessions.length === 0}
-		<p class="m-0 px-1.5 py-2 text-center text-[13px] text-(--text-muted)">
-			No active app audio sessions.
+		<p class="m-0 px-4 py-6 text-center text-[12px] text-(--text-muted)">
+			No apps are playing audio right now. They show up here once they do.
 		</p>
 	{:else}
-		<div class="overflow-hidden rounded-lg border border-(--border)">
+		<ul class="m-0 list-none p-0">
 			{#each sessions as session (session.id)}
-				<article
-					class="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-3.5 border-b border-(--border) bg-(--surface) px-2.5 py-2.25 last:border-b-0"
+				<li
+					class="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-4 border-b border-(--border) px-4 py-2.5 transition-colors last:border-b-0 hover:bg-(--hover)"
 				>
-					<div class="grid min-w-0 gap-0.75">
-						<strong class="overflow-hidden text-ellipsis whitespace-nowrap">{session.displayName}</strong>
-						<span class="overflow-hidden text-ellipsis whitespace-nowrap text-xs text-(--text-muted)">
+					<div class="grid min-w-0 gap-0.5">
+						<span class="truncate font-semibold text-(--text)">{session.displayName}</span>
+						<span class="truncate text-[11px] text-(--text-muted)" title={appSubtitle(session)}>
 							{appSubtitle(session)}
 						</span>
 					</div>
-					<div class="flex items-center gap-2">
-						<div
-							class="inline-flex rounded-[7px] bg-(--hover) p-0.5"
-							role="group"
-							aria-label={`${session.displayName} ChatMix route`}
-						>
+					<div class="segmented" role="group" aria-label={`${session.displayName} ChatMix route`}>
+						{#each routes as route (route.value)}
 							<button
-								class={`min-h-6.5 rounded-[5px] border-0 px-2.5 hover:border-0 ${
-									session.route === 'game'
-										? 'bg-(--accent) text-(--accent-contrast) hover:text-(--accent-contrast)'
-										: 'bg-transparent text-(--text-muted) hover:text-(--text)'
-								}`}
 								type="button"
-								onclick={() => onroute(session.appId, 'game', session.displayName)}
+								aria-pressed={session.route === route.value}
+								onclick={() => onroute(session.appId, route.value, session.displayName)}
 							>
-								Game
+								{route.label}
 							</button>
-							<button
-								class={`min-h-6.5 rounded-[5px] border-0 px-2.5 hover:border-0 ${
-									session.route === 'chat'
-										? 'bg-(--accent) text-(--accent-contrast) hover:text-(--accent-contrast)'
-										: 'bg-transparent text-(--text-muted) hover:text-(--text)'
-								}`}
-								type="button"
-								onclick={() => onroute(session.appId, 'chat', session.displayName)}
-							>
-								Chat
-							</button>
-						</div>
+						{/each}
 					</div>
-				</article>
+				</li>
 			{/each}
-		</div>
+		</ul>
 	{/if}
 </section>

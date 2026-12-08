@@ -12,19 +12,21 @@
 	];
 </script>
 
-<section class="mb-5 flex items-center gap-3" aria-label="Mic sidetone">
-	<span class="flex items-center gap-1.75 text-[13px] font-semibold text-(--text-soft)">
-		<Mic size={15} strokeWidth={2.2} aria-hidden="true" />
-		Mic sidetone
-	</span>
-	<div class="inline-flex rounded-[7px] bg-(--hover) p-0.5" role="group" aria-label="Mic sidetone level">
+<section class="card card-header mb-4" aria-label="Mic sidetone">
+	<div class="flex min-w-0 items-center gap-2.5">
+		<span
+			class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-(--surface-2) text-(--text-soft)"
+		>
+			<Mic size={15} strokeWidth={2.1} aria-hidden="true" />
+		</span>
+		<div class="min-w-0">
+			<h2 class="section-title">Mic sidetone</h2>
+			<p class="section-hint">Hear your own voice through the headset.</p>
+		</div>
+	</div>
+	<div class="segmented" role="group" aria-label="Mic sidetone level">
 		{#each levels as level (level.value)}
 			<button
-				class={`min-h-6.5 rounded-[5px] border-0 px-2.5 hover:border-0 ${
-					sidetone === level.value
-						? 'bg-(--accent) text-(--accent-contrast) hover:text-(--accent-contrast)'
-						: 'bg-transparent text-(--text-muted) hover:text-(--text)'
-				}`}
 				type="button"
 				aria-pressed={sidetone === level.value}
 				onclick={() => native.setSidetone(level.value)}

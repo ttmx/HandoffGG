@@ -18,19 +18,13 @@
 	const filtered = $derived(diagnostics.filter((event) => visible[categoryOf(event)] ?? true));
 </script>
 
-<section class="mb-6">
-	<div class="mb-3 flex items-center justify-between gap-3">
-		<h2 class="text-sm font-semibold">Diagnostics</h2>
-		<div class="flex gap-1.5">
+<section class="card mb-4 overflow-hidden">
+	<header class="card-header border-b border-(--border)">
+		<h2 class="section-title">Diagnostics</h2>
+		<div class="segmented" role="group" aria-label="Diagnostics categories">
 			{#each FILTERS as filter (filter.id)}
 				<button
 					type="button"
-					class={[
-						'rounded-full border px-2.5 py-0.5 text-[12px] font-semibold transition-colors',
-						visible[filter.id]
-							? 'border-[var(--accent)] bg-[var(--accent)] text-white'
-							: 'border-[var(--border)] text-[var(--text-muted)]'
-					]}
 					aria-pressed={visible[filter.id]}
 					onclick={() => (visible[filter.id] = !visible[filter.id])}
 				>
@@ -38,18 +32,24 @@
 				</button>
 			{/each}
 		</div>
-	</div>
-	<div class="grid max-h-[260px] gap-2 overflow-auto">
+	</header>
+	<div class="max-h-[280px] overflow-auto select-text">
 		{#each filtered as event, index (index)}
-			<article class="grid grid-cols-[90px_48px_1fr] items-baseline gap-2.5 border-b border-[var(--border)] py-2">
-				<time class="text-[13px] text-[var(--text-muted)]">
+			<article
+				class="grid grid-cols-[84px_44px_minmax(0,1fr)] items-baseline gap-3 border-b border-(--border) px-4 py-1.5 last:border-b-0"
+			>
+				<time class="text-[11px] text-(--text-muted) tabular-nums">
 					{new Date(Number(event.timestampMs)).toLocaleTimeString()}
 				</time>
-				<strong class="text-[13px] text-[var(--text-muted)]">{event.level}</strong>
-				<span>{event.message}</span>
+				<span
+					class={`chip justify-center px-1.5 uppercase ${event.level === 'warn' ? 'chip-warn' : ''}`}
+				>
+					{event.level}
+				</span>
+				<span class="text-[12px] break-words text-(--text-soft)">{event.message}</span>
 			</article>
 		{:else}
-			<p class="py-2 text-[13px] text-[var(--text-muted)]">No matching events.</p>
+			<p class="m-0 px-4 py-6 text-center text-[12px] text-(--text-muted)">No matching events.</p>
 		{/each}
 	</div>
 </section>
