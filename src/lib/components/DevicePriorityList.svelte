@@ -70,95 +70,93 @@
 	}
 </script>
 
-<div class="mb-6">
-	<h2 class="mb-3 text-sm font-semibold">{title}</h2>
+<div class="card flex h-full flex-col">
+	<header class="card-header border-b border-(--border)">
+		<h2 class="section-title">{title}</h2>
+		<p class="section-hint">Drag to reorder</p>
+	</header>
 
-	<p class="mt-1 mb-2 text-[13px] font-semibold text-(--text-soft)">
-		Priority
-	</p>
-	<section
-		class="grid min-h-13 auto-rows-max content-start gap-1.5 rounded-lg border border-dashed border-(--border-strong) p-1.5"
-		use:dndzone={{ items: priorityRows, flipDurationMs: FLIP_MS, dropTargetStyle: {} }}
-		onconsider={(e) => consider('priority', e.detail.items as DeviceRow[])}
-		onfinalize={(e) => finalize('priority', e.detail.items as DeviceRow[])}
-	>
-		{#each priorityRows as row (row.id)}
-			{@const available = isRowAvailable(row, connected)}
-			<article
-				class={`flex cursor-grab items-center gap-2.25 rounded-md border bg-(--surface) px-2.5 py-1.5 active:cursor-grabbing ${
-					row.id === activeId
-						? 'border-(--accent) shadow-[inset_3px_0_0_var(--accent)]'
-						: 'border-(--border)'
-				} ${available ? '' : 'opacity-55'}`}
-				animate:flip={{ duration: FLIP_MS }}
-			>
-				<GripVertical size={15} strokeWidth={2} class="text-(--text-muted)" aria-hidden="true" />
-				{#if row.isPresenceTracked}
+	<div class="grid flex-1 content-start gap-2 p-3">
+		<p class="eyebrow px-0.5">Priority</p>
+		<section
+			class="grid min-h-12 auto-rows-max content-start gap-1 rounded-lg bg-(--surface-2) p-1"
+			use:dndzone={{ items: priorityRows, flipDurationMs: FLIP_MS, dropTargetStyle: {} }}
+			onconsider={(e) => consider('priority', e.detail.items as DeviceRow[])}
+			onfinalize={(e) => finalize('priority', e.detail.items as DeviceRow[])}
+		>
+			{#each priorityRows as row (row.id)}
+				{@const available = isRowAvailable(row, connected)}
+				<article
+					class={`flex min-h-9 cursor-grab items-center gap-2 rounded-md border bg-(--surface) px-2 transition-colors active:cursor-grabbing ${
+						row.id === activeId
+							? 'border-(--accent) shadow-[inset_3px_0_0_var(--accent)]'
+							: 'border-(--border) hover:border-(--border-strong)'
+					}`}
+					animate:flip={{ duration: FLIP_MS }}
+				>
+					<GripVertical
+						size={14}
+						strokeWidth={2}
+						class="shrink-0 text-(--text-muted) opacity-70"
+						aria-hidden="true"
+					/>
+					{#if row.isPresenceTracked}
+						<span
+							class={`inline-flex shrink-0 ${connected ? 'text-(--text-soft)' : 'text-(--text-muted) opacity-60'}`}
+							title={stateLabel(row)}
+						>
+							<Headphones size={14} strokeWidth={2} />
+						</span>
+					{/if}
 					<span
-						class={`text-[15px] ${connected ? 'opacity-100' : 'opacity-45 grayscale'}`}
-						title={stateLabel(row)}
+						class={`min-w-0 flex-1 truncate ${
+							available ? 'text-(--text)' : 'text-(--text-muted) line-through decoration-(--text-muted)'
+						}`}
+						title={row.name}
 					>
-						<Headphones size={14} strokeWidth={2} />
+						{row.name}
 					</span>
-				{/if}
-				<span
-					class={`flex-1 overflow-hidden text-ellipsis whitespace-nowrap ${
-						available ? '' : 'line-through decoration-(--text-muted)'
-					}`}
+					<span class={`chip ${available ? 'chip-ok' : ''}`}>{stateLabel(row)}</span>
+				</article>
+			{/each}
+			{#if priorityRows.length === 0}
+				<p
+					class="m-0 rounded-md border border-dashed border-(--border-strong) px-2 py-2.5 text-center text-[12px] text-(--text-muted)"
 				>
-					{row.name}
-				</span>
-				<span
-					class={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${
-						available
-							? 'bg-[color-mix(in_srgb,var(--ok)_18%,transparent)] text-(--ok)'
-							: 'bg-(--hover) text-(--text-muted)'
-					}`}
-				>
-					{stateLabel(row)}
-				</span>
-			</article>
-		{/each}
-		{#if priorityRows.length === 0}
-			<p class="m-0 px-1.5 py-2 text-center text-[13px] text-(--text-muted)">
-				Drag devices here to prioritise them.
-			</p>
-		{/if}
-	</section>
+					Drag devices here to prioritise them.
+				</p>
+			{/if}
+		</section>
 
-	<p class="mt-4.5 mb-2 text-[13px] font-medium text-(--text-muted)">
-		Excluded
-	</p>
-	<section
-		class="grid min-h-13 auto-rows-max content-start gap-1.5 rounded-lg border border-dashed border-(--border-strong) bg-(--hover) p-1.5"
-		use:dndzone={{ items: excludedRows, flipDurationMs: FLIP_MS, dropTargetStyle: {} }}
-		onconsider={(e) => consider('excluded', e.detail.items as DeviceRow[])}
-		onfinalize={(e) => finalize('excluded', e.detail.items as DeviceRow[])}
-	>
-		{#each excludedRows as row (row.id)}
-			<article
-				class="flex cursor-grab items-center gap-2.25 rounded-md border border-(--border) bg-transparent px-2.5 py-1.5 active:cursor-grabbing"
-				animate:flip={{ duration: FLIP_MS }}
-			>
-				<GripVertical size={15} strokeWidth={2} class="text-(--text-muted)" aria-hidden="true" />
-				{#if row.isPresenceTracked}
-					<span
-						class={`text-[15px] ${connected ? 'opacity-100' : 'opacity-45 grayscale'}`}
-						title={stateLabel(row)}
-					>
-						<Headphones size={14} strokeWidth={2} />
-					</span>
-				{/if}
-				<span class="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">{row.name}</span>
-				<span class="shrink-0 rounded-full bg-(--hover) px-2 py-0.5 text-[11px] text-(--text-muted)">
-					{stateLabel(row)}
-				</span>
-			</article>
-		{/each}
-		{#if excludedRows.length === 0}
-			<p class="m-0 px-1.5 py-2 text-center text-[13px] text-(--text-muted)">
-				Drag devices here to ignore them.
-			</p>
-		{/if}
-	</section>
+		<p class="eyebrow mt-2 px-0.5">Excluded</p>
+		<section
+			class="grid min-h-12 auto-rows-max content-start gap-1 rounded-lg bg-(--surface-2) p-1"
+			use:dndzone={{ items: excludedRows, flipDurationMs: FLIP_MS, dropTargetStyle: {} }}
+			onconsider={(e) => consider('excluded', e.detail.items as DeviceRow[])}
+			onfinalize={(e) => finalize('excluded', e.detail.items as DeviceRow[])}
+		>
+			{#each excludedRows as row (row.id)}
+				<article
+					class="flex min-h-9 cursor-grab items-center gap-2 rounded-md border border-dashed border-(--border-strong) px-2 text-(--text-muted) transition-colors hover:border-(--text-muted) active:cursor-grabbing"
+					animate:flip={{ duration: FLIP_MS }}
+				>
+					<GripVertical size={14} strokeWidth={2} class="shrink-0 opacity-70" aria-hidden="true" />
+					{#if row.isPresenceTracked}
+						<span class="inline-flex shrink-0" title={stateLabel(row)}>
+							<Headphones size={14} strokeWidth={2} />
+						</span>
+					{/if}
+					<span class="min-w-0 flex-1 truncate" title={row.name}>{row.name}</span>
+					<span class="chip">{stateLabel(row)}</span>
+				</article>
+			{/each}
+			{#if excludedRows.length === 0}
+				<p
+					class="m-0 rounded-md border border-dashed border-(--border-strong) px-2 py-2.5 text-center text-[12px] text-(--text-muted)"
+				>
+					Drag devices here to ignore them.
+				</p>
+			{/if}
+		</section>
+	</div>
 </div>

@@ -8,7 +8,7 @@
 	import HidStatus from '$lib/components/HidStatus.svelte';
 	import DiagnosticsLog from '$lib/components/DiagnosticsLog.svelte';
 	import { version } from '../../package.json';
-	import { ChevronRight } from '@lucide/svelte';
+	import { ChevronRight, LoaderCircle } from '@lucide/svelte';
 
 	onMount(() => {
 		let cleanup: (() => void) | undefined;
@@ -25,15 +25,21 @@
 	{/if}
 
 	{#if native.busy || !native.config}
-		<section class="mb-6">Loading...</section>
+		<section
+			class="flex items-center justify-center gap-2 py-16 text-[13px] text-(--text-muted)"
+			aria-live="polite"
+		>
+			<LoaderCircle size={16} strokeWidth={2.2} class="animate-spin" aria-hidden="true" />
+			Loading settings…
+		</section>
 	{:else}
 		<HeadsetStatus presence={native.presence} />
 
 		<SidetoneControl sidetone={native.config.sidetone} />
 
-		<section class="grid grid-cols-2 gap-[18px] max-[760px]:block">
+		<section class="mb-4 grid grid-cols-2 gap-4 max-[760px]:grid-cols-1">
 			<DevicePriorityList
-				title="Output Devices"
+				title="Output devices"
 				flow="render"
 				bind:prefs={native.config.output.priorities}
 				endpoints={native.outputEndpoints}
@@ -41,7 +47,7 @@
 				oncommit={native.persistAndApply}
 			/>
 			<DevicePriorityList
-				title="Input Devices"
+				title="Input devices"
 				flow="capture"
 				bind:prefs={native.config.input.priorities}
 				endpoints={native.inputEndpoints}
@@ -54,7 +60,7 @@
 
 		<details class="group">
 			<summary
-				class="flex cursor-pointer list-none items-center gap-1.5 py-1.5 text-[13px] font-semibold text-[var(--text-muted)] select-none [&::-webkit-details-marker]:hidden"
+				class="mb-2 inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md py-1 pr-2 text-[12px] font-semibold tracking-[0.04em] text-(--text-muted) uppercase transition-colors select-none hover:text-(--text) [&::-webkit-details-marker]:hidden"
 			>
 				<ChevronRight
 					size={14}
@@ -64,38 +70,50 @@
 				/>
 				Debug
 			</summary>
-			<section class="mb-6 grid gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3">
-				<div class="flex items-center justify-between gap-3 text-[13px] font-semibold text-[var(--text-soft)]">
-					<span>Version</span>
-					<span class="text-[var(--text-muted)]">v{version}</span>
+			<section class="card mb-3">
+				<header class="card-header border-b border-(--border)">
+					<h2 class="section-title">Debug settings</h2>
+					<span class="chip tabular-nums">v{version}</span>
+				</header>
+				<div class="grid">
+					<label
+						class="switch-control justify-between border-b border-(--border) px-4 py-2.5 text-[13px] font-medium"
+					>
+						<span>ChatMix writes</span>
+						<input
+							type="checkbox"
+							bind:checked={native.config.debug.chatmixEnabled}
+							onchange={native.saveAndSyncChatMix}
+						/>
+						<span class="switch-track" aria-hidden="true">
+							<span class="switch-thumb"></span>
+						</span>
+					</label>
+					<label
+						class="switch-control justify-between border-b border-(--border) px-4 py-2.5 text-[13px] font-medium"
+					>
+						<span>ChatMix dry run</span>
+						<input
+							type="checkbox"
+							bind:checked={native.config.debug.chatmixDryRun}
+							onchange={native.saveAndSyncChatMix}
+						/>
+						<span class="switch-track" aria-hidden="true">
+							<span class="switch-thumb"></span>
+						</span>
+					</label>
+					<label class="switch-control justify-between px-4 py-2.5 text-[13px] font-medium">
+						<span>App session polling while settings is open</span>
+						<input
+							type="checkbox"
+							bind:checked={native.config.debug.audioSessionPollingEnabled}
+							onchange={native.save}
+						/>
+						<span class="switch-track" aria-hidden="true">
+							<span class="switch-thumb"></span>
+						</span>
+					</label>
 				</div>
-				<label class="m-0 flex items-center justify-between gap-3 text-[13px] font-semibold text-[var(--text-soft)]">
-					<span>ChatMix writes</span>
-					<input
-						class="h-4 w-4 accent-[var(--accent)]"
-						type="checkbox"
-						bind:checked={native.config.debug.chatmixEnabled}
-						onchange={native.saveAndSyncChatMix}
-					/>
-				</label>
-				<label class="m-0 flex items-center justify-between gap-3 text-[13px] font-semibold text-[var(--text-soft)]">
-					<span>ChatMix dry run</span>
-					<input
-						class="h-4 w-4 accent-[var(--accent)]"
-						type="checkbox"
-						bind:checked={native.config.debug.chatmixDryRun}
-						onchange={native.saveAndSyncChatMix}
-					/>
-				</label>
-				<label class="m-0 flex items-center justify-between gap-3 text-[13px] font-semibold text-[var(--text-soft)]">
-					<span>App session polling while settings is open</span>
-					<input
-						class="h-4 w-4 accent-[var(--accent)]"
-						type="checkbox"
-						bind:checked={native.config.debug.audioSessionPollingEnabled}
-						onchange={native.save}
-					/>
-				</label>
 			</section>
 			<HidStatus presence={native.presence} />
 			<DiagnosticsLog diagnostics={native.diagnostics} />

@@ -34,10 +34,11 @@
 	class="sticky top-0 z-100 flex h-(--titlebar-height) select-none items-center justify-between border-b border-(--border) bg-(--surface)"
 	data-tauri-drag-region
 >
-	<span class="pl-3.5 text-[13px] font-semibold text-(--text-soft)" data-tauri-drag-region>
+	<span class="pl-3.5 text-[13px] font-semibold text-(--text)" data-tauri-drag-region>
 		HandoffGG
 	</span>
-	<div class="mr-auto ml-3 flex items-center gap-3">
+	<span class="mx-3.5 h-4 w-px bg-(--border-strong)" aria-hidden="true" data-tauri-drag-region></span>
+	<div class="mr-auto flex items-center gap-4" data-tauri-drag-region>
 		{#if native.config}
 			<label class="switch-control" title="Autoswitch">
 				<span>Autoswitch</span>

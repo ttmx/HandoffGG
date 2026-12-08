@@ -14,15 +14,17 @@
 		native.save();
 	};
 
-	let batteryLabel = $derived(
-		presence?.batteryPercent === null || presence?.batteryPercent === undefined
-			? 'Unknown'
-			: `${presence.batteryPercent}`
+	let hasBattery = $derived(
+		presence?.batteryPercent !== null && presence?.batteryPercent !== undefined,
 	);
+	let batteryLabel = $derived(hasBattery ? `${presence?.batteryPercent}%` : 'Unknown');
 	let batteryFill = $derived(
-		presence?.batteryPercent === null || presence?.batteryPercent === undefined
-			? 0
-			: Math.max(0, Math.min(100, presence.batteryPercent))
+		hasBattery ? Math.max(0, Math.min(100, presence?.batteryPercent ?? 0)) : 0,
+	);
+	let lowBattery = $derived(
+		hasBattery &&
+			(native.config?.lowBatteryPercent ?? 0) > 0 &&
+			batteryFill <= (native.config?.lowBatteryPercent ?? 0),
 	);
 	let game = $derived(presence?.gameVolume ?? null);
 	let chat = $derived(presence?.chatVolume ?? null);
@@ -35,48 +37,81 @@
 	let chatMixLabel = $derived(hasChatMix ? `Game ${game} / Chat ${chat}` : 'Unknown');
 </script>
 
-<section class="mb-5 flex items-center" aria-label="Headset status">
-	<div
-		class="flex min-h-10.5 w-[min(100%,544px)] items-center gap-3 rounded-full border border-(--border) bg-(--surface) py-1.5 pr-3.5 pl-2.5"
-	>
-		<div
-			class={`relative flex h-6 w-10.5 shrink-0 items-stretch rounded-md border border-(--border-strong) p-0.75 transition-opacity ${
-				connected ? 'opacity-100' : 'opacity-55'
-			}`}
-			role="meter"
-			aria-label="Battery"
-			aria-valuemin="0"
-			aria-valuemax="100"
-			aria-valuenow={batteryFill}
-			aria-valuetext={batteryLabel}
-		>
-			<span
-				class="absolute top-1/2 -right-1.25 h-3 w-1 -translate-y-1/2 rounded-r-[3px] bg-(--border-strong)"
-				aria-hidden="true"
-			></span>
-			<span
-				class={`h-full rounded-[3px] ${connected ? 'bg-(--ok)' : 'bg-(--text-muted)'}`}
-				style={`width: ${batteryFill}%`}
-			></span>
+<section
+	class="card mb-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-5 px-4 py-3 max-[760px]:grid-cols-[auto_minmax(0,1fr)] max-[760px]:gap-y-3"
+	aria-label="Headset status"
+>
+	<div class="grid gap-1.5">
+		<p class="eyebrow">Headset</p>
+		<div class="flex h-7 items-center gap-2.5">
+			<div
+				class={`relative flex h-4.5 w-8 shrink-0 items-stretch rounded-[5px] border-[1.5px] p-0.5 transition-opacity ${
+					connected ? 'border-(--text-soft)' : 'border-(--text-muted) opacity-70'
+				}`}
+				role="meter"
+				aria-label="Battery"
+				aria-valuemin="0"
+				aria-valuemax="100"
+				aria-valuenow={batteryFill}
+				aria-valuetext={batteryLabel}
+			>
+				<span
+					class={`absolute top-1/2 -right-1 h-2 w-0.75 -translate-y-1/2 rounded-r-[2px] ${
+						connected ? 'bg-(--text-soft)' : 'bg-(--text-muted)'
+					}`}
+					aria-hidden="true"
+				></span>
+				<span
+					class={`h-full rounded-[2px] transition-[width] ${
+						!connected ? 'bg-(--text-muted)' : lowBattery ? 'bg-(--warn)' : 'bg-(--ok)'
+					}`}
+					style={`width: ${batteryFill}%`}
+				></span>
+			</div>
 			<strong
-				class={`absolute top-1/2 left-1/2 z-1 -translate-x-1/2 -translate-y-1/2 pb-px text-[11px] leading-none font-bold [text-shadow:0_1px_2px_rgba(0,0,0,0.35)] ${
-					connected ? 'text-(--accent-contrast)' : 'text-(--surface)'
+				class={`min-w-9 text-[15px] leading-none font-semibold tabular-nums ${
+					hasBattery ? 'text-(--text)' : 'text-(--text-muted)'
 				}`}
 			>
-				{batteryLabel}
+				{hasBattery ? batteryLabel : '—'}
 			</strong>
+			<span
+				class={`chip ${connected ? 'chip-ok' : ''}`}
+				title={connected ? 'Headset is connected' : 'Headset is off or out of range'}
+			>
+				<span
+					class={`h-1.5 w-1.5 rounded-full ${connected ? 'bg-(--ok)' : 'bg-(--text-muted)'}`}
+					aria-hidden="true"
+				></span>
+				{connected ? 'Connected' : 'Disconnected'}
+			</span>
 		</div>
-		<div
-			class={`grid min-w-0 w-full grid-cols-[20px_minmax(180px,1fr)_20px] items-center gap-2.25 text-(--text-soft) transition-opacity ${
-				connected ? 'opacity-100' : 'opacity-45 grayscale'
-			}`}
-		>
-			<span class="inline-flex h-5 w-5 items-center justify-center text-(--text-muted)" title="Game">
-				<Gamepad2 size={16} strokeWidth={2.2} aria-hidden="true" />
+	</div>
+
+	<div
+		class={`grid min-w-0 gap-1.5 border-l border-(--border) pl-5 transition-opacity max-[760px]:border-l-0 max-[760px]:pl-0 ${
+			connected ? '' : 'opacity-55 grayscale'
+		}`}
+	>
+		<div class="flex items-baseline justify-between gap-3 leading-[13px]">
+			<p class="eyebrow">ChatMix</p>
+			<span class="text-[12px] text-(--text-muted) tabular-nums">
+				{#if hasChatMix}
+					Game <span class="font-semibold text-(--text-soft)">{game}</span>
+					<span class="px-0.5" aria-hidden="true">·</span>
+					Chat <span class="font-semibold text-(--text-soft)">{chat}</span>
+				{:else}
+					No reading
+				{/if}
+			</span>
+		</div>
+		<div class="grid h-7 grid-cols-[16px_minmax(120px,1fr)_16px] items-center gap-2.5">
+			<span class="inline-flex text-(--text-muted)" title="Game">
+				<Gamepad2 size={16} strokeWidth={2.1} aria-hidden="true" />
 				<span class="sr-only">Game</span>
 			</span>
 			<div
-				class={`relative h-5.5 ${hasChatMix ? '' : 'opacity-45'}`}
+				class={`relative h-4 ${hasChatMix ? '' : 'opacity-45'}`}
 				role="meter"
 				aria-label="ChatMix balance"
 				aria-valuemin="0"
@@ -85,37 +120,44 @@
 				aria-valuetext={chatMixLabel}
 			>
 				<span
-					class="absolute inset-x-0 top-1.75 block h-2 rounded-full bg-[linear-gradient(90deg,var(--accent),var(--border-strong)_50%,var(--ok))]"
+					class="absolute inset-x-0 top-1/2 block h-1.5 -translate-y-1/2 rounded-full bg-[linear-gradient(90deg,var(--accent),var(--border-strong)_50%,var(--ok))]"
 				></span>
 				<span
-					class="absolute top-0.75 left-1/2 h-4 w-0.5 -translate-x-1/2 rounded-full border border-(--border-strong) bg-(--surface)"
+					class="absolute top-1/2 left-1/2 h-2.5 w-px -translate-x-1/2 -translate-y-1/2 bg-(--text-muted) opacity-60"
+					aria-hidden="true"
 				></span>
-				<span
-					class="absolute top-px h-5 w-5 -translate-x-1/2 rounded-full border-2 border-(--text-soft) bg-(--surface) shadow-[0_1px_3px_rgba(0,0,0,0.16)]"
-					style={`left: ${chatMixPosition}%`}
-				></span>
+				{#if hasChatMix}
+					<span
+						class="absolute top-1/2 h-4 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--text) shadow-[0_0_0_2px_var(--surface)] transition-[left] duration-150"
+						style={`left: ${chatMixPosition}%`}
+						aria-hidden="true"
+					></span>
+				{/if}
 			</div>
-			<span class="inline-flex h-5 w-5 items-center justify-center text-(--text-muted)" title="Chat">
-				<MessageCircle size={16} strokeWidth={2.2} aria-hidden="true" />
+			<span class="inline-flex text-(--text-muted)" title="Chat">
+				<MessageCircle size={16} strokeWidth={2.1} aria-hidden="true" />
 				<span class="sr-only">Chat</span>
 			</span>
 		</div>
 	</div>
+
 	{#if native.config}
 		<label
-			class="ml-auto flex shrink-0 items-center gap-1.5 pl-3.5 text-[12px] font-semibold text-(--text-muted)"
+			class="grid gap-1.5 border-l border-(--border) pl-5 max-[760px]:col-span-2 max-[760px]:border-l-0 max-[760px]:pl-0"
 			title="Send a desktop notification when the battery drops to this level. 0 disables it."
 		>
-			<span>Low-battery alert</span>
-			<input
-				type="number"
-				min="0"
-				max="99"
-				class="w-13 rounded-md border border-(--border) bg-(--surface) px-1.5 py-0.5 text-right text-(--text-soft)"
-				bind:value={native.config.lowBatteryPercent}
-				onchange={saveLowBattery}
-			/>
-			<span>%</span>
+			<span class="eyebrow">Low-battery alert</span>
+			<span class="flex h-7 items-center gap-1.5 text-[12px] text-(--text-muted)">
+				<input
+					type="number"
+					min="0"
+					max="99"
+					class="text-input w-14 text-right tabular-nums"
+					bind:value={native.config.lowBatteryPercent}
+					onchange={saveLowBattery}
+				/>
+				<span>%</span>
+			</span>
 		</label>
 	{/if}
 </section>
