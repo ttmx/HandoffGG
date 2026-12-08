@@ -7,6 +7,7 @@
 	import SidetoneControl from '$lib/components/SidetoneControl.svelte';
 	import HidStatus from '$lib/components/HidStatus.svelte';
 	import DiagnosticsLog from '$lib/components/DiagnosticsLog.svelte';
+	import UpdateNotice from '$lib/components/UpdateNotice.svelte';
 	import { version } from '../../package.json';
 	import { ChevronRight, LoaderCircle } from '@lucide/svelte';
 
@@ -23,6 +24,8 @@
 			{native.error}
 		</section>
 	{/if}
+
+	<UpdateNotice />
 
 	{#if native.busy || !native.config}
 		<section

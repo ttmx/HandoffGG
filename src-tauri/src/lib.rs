@@ -11,6 +11,7 @@ mod rules;
 mod status_file;
 mod switch;
 mod theme;
+mod updater;
 mod volume;
 mod window;
 
@@ -61,6 +62,7 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_autostart::Builder::new()
                 .app_name("HandoffGG")
@@ -93,9 +95,11 @@ pub fn run() {
 
             push_event(&state, DiagnosticEvent::info("HandoffGG started"));
             app.manage(state.clone());
+            app.manage(updater::UpdaterState::default());
             build_tray(app.handle())?;
             start_audio_device_monitor(app.handle().clone(), state.clone());
             start_monitor(app.handle().clone(), state);
+            updater::start_background_checks(app.handle().clone());
 
             // On Linux, register as a background app so GNOME (which has no tray) lists us
             // under Quick Settings → Background Apps.
@@ -124,7 +128,10 @@ pub fn run() {
             commands::set_app_chatmix_route,
             commands::open_settings,
             commands::settings_ready,
-            commands::get_accent_color
+            commands::get_accent_color,
+            commands::get_available_update,
+            commands::check_for_update,
+            commands::install_update
         ])
         .build(tauri::generate_context!())
         .expect("error while building HandoffGG")

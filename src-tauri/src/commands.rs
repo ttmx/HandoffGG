@@ -6,6 +6,7 @@ use crate::models::{
     PresenceSnapshot, Sidetone, SwitchDecision,
 };
 use crate::switch::{apply_decision, decide_current};
+use crate::updater::{self, UpdateInfo};
 use crate::volume::{sync_chatmix, try_sync_chatmix};
 use crate::window::show_main_window;
 use crate::{config, theme};
@@ -153,6 +154,23 @@ pub(crate) fn settings_ready(app: AppHandle, state: State<'_, SharedState>) -> R
 #[tauri::command]
 pub(crate) fn get_accent_color() -> Option<String> {
     theme::accent_color()
+}
+
+/// The update found by the last background check, if any.
+#[tauri::command]
+pub(crate) fn get_available_update(app: AppHandle) -> Option<UpdateInfo> {
+    updater::available(&app)
+}
+
+#[tauri::command]
+pub(crate) async fn check_for_update(app: AppHandle) -> Result<Option<UpdateInfo>, String> {
+    updater::check(&app, false).await
+}
+
+/// Download and install the pending update, then restart. Only returns on failure.
+#[tauri::command]
+pub(crate) async fn install_update(app: AppHandle) -> Result<(), String> {
+    updater::install(&app).await
 }
 
 #[tauri::command]
