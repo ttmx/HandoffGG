@@ -152,10 +152,6 @@ input {
     white-space: nowrap;
   }
 
-  .chip-ok {
-    background: color-mix(in srgb, var(--ok) 15%, transparent);
-    color: var(--ok);
-  }
 
   .chip-warn {
     background: color-mix(in srgb, var(--warn) 16%, transparent);

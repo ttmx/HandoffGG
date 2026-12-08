@@ -66,20 +66,18 @@
 				style={`width: ${batteryFill}%`}
 			></span>
 		</div>
-		<strong
-			class={`min-w-9 text-[15px] leading-none font-semibold tabular-nums ${
-				hasBattery ? 'text-(--text)' : 'text-(--text-muted)'
-			}`}
-		>
-			{hasBattery ? batteryLabel : '—'}
-		</strong>
-		<span class={`chip ${connected ? 'chip-ok' : ''}`}>
-			<span
-				class={`h-1.5 w-1.5 rounded-full ${connected ? 'bg-(--ok)' : 'bg-(--text-muted)'}`}
-				aria-hidden="true"
-			></span>
-			{connected ? 'Connected' : 'Disconnected'}
-		</span>
+		{#if connected || hasBattery}
+			<strong
+				class={`min-w-9 text-[15px] leading-none font-semibold tabular-nums ${
+					hasBattery ? 'text-(--text)' : 'text-(--text-muted)'
+				}`}
+			>
+				{hasBattery ? batteryLabel : '—'}
+			</strong>
+		{/if}
+		{#if !connected}
+			<span class="text-[12px] text-(--text-muted)">Disconnected</span>
+		{/if}
 	</div>
 
 	<div
