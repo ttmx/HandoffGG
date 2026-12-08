@@ -12,18 +12,11 @@
 	];
 </script>
 
-<section class="card card-header mb-4" aria-label="Mic sidetone">
-	<div class="flex min-w-0 items-center gap-2.5">
-		<span
-			class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-(--surface-2) text-(--text-soft)"
-		>
-			<Mic size={15} strokeWidth={2.1} aria-hidden="true" />
-		</span>
-		<div class="min-w-0">
-			<h2 class="section-title">Mic sidetone</h2>
-			<p class="section-hint">Hear your own voice through the headset.</p>
-		</div>
-	</div>
+<section class="mb-4 flex items-center gap-3">
+	<h2 class="section-title flex items-center gap-1.5">
+		<Mic size={14} strokeWidth={2.1} class="text-(--text-soft)" aria-hidden="true" />
+		Mic sidetone
+	</h2>
 	<div class="segmented" role="group" aria-label="Mic sidetone level">
 		{#each levels as level (level.value)}
 			<button

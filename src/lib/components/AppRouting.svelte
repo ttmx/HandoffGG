@@ -20,23 +20,16 @@
 	}
 </script>
 
-<section class="card mb-4 overflow-hidden">
-	<header class="card-header border-b border-(--border)">
-		<div class="min-w-0">
-			<h2 class="section-title">App routing</h2>
-			<p class="section-hint">Choose which side of the ChatMix wheel controls each app.</p>
-		</div>
-	</header>
+<section class="mb-4 grid gap-1.5">
+	<h2 class="section-title">App routing</h2>
 
 	{#if sessions.length === 0}
-		<p class="m-0 px-4 py-6 text-center text-[12px] text-(--text-muted)">
-			No apps are playing audio right now. They show up here once they do.
-		</p>
+		<p class="m-0 text-[12px] text-(--text-muted)">No apps playing audio</p>
 	{:else}
-		<ul class="m-0 list-none p-0">
+		<ul class="panel m-0 list-none overflow-hidden p-0">
 			{#each sessions as session (session.id)}
 				<li
-					class="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-4 border-b border-(--border) px-4 py-2.5 transition-colors last:border-b-0 hover:bg-(--hover)"
+					class="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-4 border-b border-(--border) px-3 py-1.5 transition-colors last:border-b-0 hover:bg-(--hover)"
 				>
 					<div class="grid min-w-0 gap-0.5">
 						<span class="truncate font-semibold text-(--text)">{session.displayName}</span>

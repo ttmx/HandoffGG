@@ -13,7 +13,6 @@
   --border: #e1e4ea;
   --border-strong: #cdd2da;
   --hover: rgba(0, 0, 0, 0.05);
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05);
 
   --ok: #0f9f6e;
   --saved: #0f7d58;
@@ -22,7 +21,7 @@
   --danger-border: #ffcdcd;
   --danger-text: #9d1c1c;
 
-  --radius-card: 10px;
+  --radius-card: 8px;
   --titlebar-height: 36px;
 
   color-scheme: light dark;
@@ -48,7 +47,6 @@
     --border: #33373c;
     --border-strong: #454b52;
     --hover: rgba(255, 255, 255, 0.07);
-    --shadow-card: none;
 
     --ok: #2ecf95;
     --saved: #2ecf95;
@@ -81,20 +79,11 @@ input {
  * the same element still win when a component needs a one-off tweak.
  */
 @layer components {
-  .card {
+  /* The one container level: a bordered surface for rows. Never nest these. */
+  .panel {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-  }
-
-  .card-header {
-    align-items: center;
-    display: flex;
-    gap: 12px;
-    justify-content: space-between;
-    min-height: 44px;
-    padding: 10px 14px;
   }
 
   .section-title {
@@ -105,22 +94,13 @@ input {
     margin: 0;
   }
 
-  .section-hint {
+  /* Label for a group inside a section ("Priority", "Excluded"). */
+  .group-label {
     color: var(--text-muted);
     font-size: 12px;
-    line-height: 1.35;
-    margin: 0;
-  }
-
-  /* Small uppercase label for groups inside a card ("Priority", "Excluded", ...). */
-  .eyebrow {
-    color: var(--text-muted);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    font-weight: 500;
     line-height: 1.2;
     margin: 0;
-    text-transform: uppercase;
   }
 
   .segmented {

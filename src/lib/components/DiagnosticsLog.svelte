@@ -18,8 +18,8 @@
 	const filtered = $derived(diagnostics.filter((event) => visible[categoryOf(event)] ?? true));
 </script>
 
-<section class="card mb-4 overflow-hidden">
-	<header class="card-header border-b border-(--border)">
+<section class="mb-4 grid gap-1.5">
+	<header class="flex items-center justify-between gap-3">
 		<h2 class="section-title">Diagnostics</h2>
 		<div class="segmented" role="group" aria-label="Diagnostics categories">
 			{#each FILTERS as filter (filter.id)}
@@ -33,10 +33,10 @@
 			{/each}
 		</div>
 	</header>
-	<div class="max-h-[280px] overflow-auto select-text">
+	<div class="panel max-h-[280px] overflow-auto select-text">
 		{#each filtered as event, index (index)}
 			<article
-				class="grid grid-cols-[84px_44px_minmax(0,1fr)] items-baseline gap-3 border-b border-(--border) px-4 py-1.5 last:border-b-0"
+				class="grid grid-cols-[84px_44px_minmax(0,1fr)] items-baseline gap-3 border-b border-(--border) px-3 py-1 last:border-b-0"
 			>
 				<time class="text-[11px] text-(--text-muted) tabular-nums">
 					{new Date(Number(event.timestampMs)).toLocaleTimeString()}
@@ -49,7 +49,7 @@
 				<span class="text-[12px] break-words text-(--text-soft)">{event.message}</span>
 			</article>
 		{:else}
-			<p class="m-0 px-4 py-6 text-center text-[12px] text-(--text-muted)">No matching events.</p>
+			<p class="m-0 px-3 py-2 text-[12px] text-(--text-muted)">No events</p>
 		{/each}
 	</div>
 </section>
