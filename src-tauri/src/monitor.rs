@@ -8,7 +8,7 @@ use crate::status_file;
 use crate::switch::{apply_decision, decide_current};
 use crate::volume::{log_chatmix_wheel, sync_chatmix};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter};
 use tauri_plugin_notification::NotificationExt;
 
@@ -17,7 +17,37 @@ enum SnapshotSource {
     Initial,
     HidEvent,
     Resume,
+    Reconcile,
 }
+
+impl SnapshotSource {
+    /// Short tag for ChatMix / wheel diagnostics.
+    fn tag(self) -> &'static str {
+        match self {
+            SnapshotSource::Initial => "initial",
+            SnapshotSource::HidEvent => "hid_event",
+            SnapshotSource::Resume => "resume",
+            SnapshotSource::Reconcile => "reconcile",
+        }
+    }
+
+    /// Capitalised label for autoswitch diagnostics.
+    fn label(self) -> &'static str {
+        match self {
+            SnapshotSource::Initial => "Initial",
+            SnapshotSource::HidEvent => "Event",
+            SnapshotSource::Resume => "Resume",
+            SnapshotSource::Reconcile => "Reconcile",
+        }
+    }
+}
+
+/// How often the monitor actively re-polls the dongle's `0xB0` status as a safety net.
+/// Presence is otherwise event-driven, but the dongle does not always deliver (or we do
+/// not always receive) the `0xB9` power-off event — e.g. auto-shutdown, going out of
+/// range, or a listener handle that went stale — which left the headset "connected"
+/// forever and kept it selected as the output. A cheap periodic poll bounds that drift.
+const RECONCILE_INTERVAL: Duration = Duration::from_secs(15);
 
 /// Emitted (with a `now_ms` payload) whenever backend state changed enough that the
 /// settings UI should refetch. Mirrored by `STATE_CHANGED_EVENT` in `native.svelte.ts`.
@@ -35,9 +65,27 @@ pub(crate) fn start_monitor(app: AppHandle, state: SharedState) {
             SnapshotSource::Initial,
         );
 
-        // Fully event-driven: the dongle pushes unsolicited reports for connection /
-        // battery (MI_03) and mute / chatmix (MI_05). We block on those and react.
+        // Event-driven: the dongle pushes unsolicited reports for connection /
+        // battery (MI_03) and mute / chatmix (MI_05). We block on those and react,
+        // plus a periodic status re-poll to recover from missed power events.
+        let mut last_reconcile = Instant::now();
         loop {
+            if last_reconcile.elapsed() >= RECONCILE_INTERVAL {
+                last_reconcile = Instant::now();
+                let snapshot = state.presence.lock().refresh_status();
+                // Only trust a successful, parsed reply; a missing dongle or a read
+                // timeout must not flip the stored state or spam diagnostics.
+                if snapshot.error.is_none() && snapshot.has_connection_status {
+                    process_snapshot(
+                        &app,
+                        &state,
+                        snapshot,
+                        Some(&mut stable_connected),
+                        SnapshotSource::Reconcile,
+                    );
+                }
+            }
+
             let Some(snapshot) = state
                 .presence
                 .lock()
@@ -141,9 +189,8 @@ fn process_snapshot(
         log_chatmix_wheel(
             state,
             match source {
-                SnapshotSource::Initial => "initial",
                 SnapshotSource::HidEvent => "wheel",
-                SnapshotSource::Resume => "resume",
+                other => other.tag(),
             },
             snapshot.game_volume,
             snapshot.chat_volume,
@@ -159,9 +206,8 @@ fn process_snapshot(
             state,
             &snapshot,
             match source {
-                SnapshotSource::Initial => "initial",
                 SnapshotSource::HidEvent => "presence",
-                SnapshotSource::Resume => "resume",
+                other => other.tag(),
             },
         );
         push_event(
@@ -204,21 +250,13 @@ fn process_snapshot(
     };
 
     // Repeated reports with no observable change need no side effects at all.
-    if !changed && source == SnapshotSource::HidEvent {
+    if !changed && matches!(source, SnapshotSource::HidEvent | SnapshotSource::Reconcile) {
         return;
     }
 
     status_file::write(&merged);
     maybe_notify_low_battery(app, state, previous_battery, &merged);
-    sync_chatmix(
-        state,
-        &merged,
-        match source {
-            SnapshotSource::Initial => "initial",
-            SnapshotSource::HidEvent => "hid_event",
-            SnapshotSource::Resume => "resume",
-        },
-    );
+    sync_chatmix(state, &merged, source.tag());
 
     if source == SnapshotSource::Initial || source == SnapshotSource::Resume || connection_changed {
         if let Some(stable_connected) = stable_connected.as_deref_mut() {
@@ -228,11 +266,7 @@ fn process_snapshot(
             state,
             merged.connected,
             merged.has_connection_status,
-            match source {
-                SnapshotSource::Initial => "Initial",
-                SnapshotSource::HidEvent => "Event",
-                SnapshotSource::Resume => "Resume",
-            },
+            source.label(),
         );
         // Re-assert the configured sidetone level whenever we see the headset connected
         // (including at startup) so the device matches the saved setting.
